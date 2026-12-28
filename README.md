@@ -9,7 +9,7 @@ It is an independent project inspired by OpenAI's Skydive. It is not affiliated 
 Needs macOS 15 or later, plus Xcode or the Command Line Tools. There are no third-party packages.
 
 ```sh
-cd "/Users/vinnycalli/Documents/Skydive/Desktop Assistant"
+cd "Desktop Assistant"
 ./scripts/build.sh
 open "build/Desktop Assistant.app"
 ```
