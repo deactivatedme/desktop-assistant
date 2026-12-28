@@ -1,0 +1,5 @@
+While this file exists, scripts/build.sh signs the app so that macOS recognizes it by its ID (local.desktop-assistant)
+rather than its exact contents. Screen Recording and Accessibility then carry over between builds.
+
+The trade-off: another program on this Mac that claims the same ID could use those permissions too.
+Delete this file and rebuild to go back to strict matching.
