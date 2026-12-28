@@ -21,8 +21,8 @@ struct CardView: View {
         .lineSpacing(2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .frame(width: 440)
-        .floatingSurface(cornerRadius: 20)
+        .frame(width: 460)
+        .liquidSurface(cornerRadius: 22)
     }
 
     private func dismissible(@ViewBuilder content: () -> some View) -> some View {
@@ -34,9 +34,15 @@ struct CardView: View {
 
     private func approval(_ request: String) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Allow this step?").font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.6))
-                Text(request).font(.system(size: 15, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                Image(systemName: "checkmark.shield").font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Allow this step?").font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.6))
+                    Text(request).font(.system(size: 14, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
+                }
             }
             HStack(spacing: 8) {
                 Spacer()
@@ -79,11 +85,25 @@ struct CardView: View {
     @ViewBuilder private func row(_ entry: AppModel.Entry) -> some View {
         switch entry.kind {
         case .user:
-            Text(entry.text).padding(.horizontal, 12).padding(.vertical, 7)
-                .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .frame(maxWidth: .infinity, alignment: .trailing).padding(.leading, 60)
-        case .assistant: Text(AttributedString(reply: entry.text))
-        case .step, .notice: Text(entry.text).font(.system(size: 12)).foregroundStyle(.white.opacity(0.55))
+            HStack {
+                Spacer(minLength: 48)
+                Text(entry.text)
+                    .font(.system(size: 13))
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(LinearGradient(colors: [Color(red: 0.16, green: 0.42, blue: 0.98), Color(red: 0.1, green: 0.3, blue: 0.85)], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+            }
+        case .assistant:
+            HStack(alignment: .top, spacing: 8) {
+                LogoMark(size: 17).padding(.top, 2)
+                Text(AttributedString(reply: entry.text)).fixedSize(horizontal: false, vertical: true)
+            }
+        case .step, .notice:
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.turn.down.right").font(.system(size: 10, weight: .semibold))
+                Text(entry.text).font(.system(size: 12))
+            }
+            .foregroundStyle(.white.opacity(0.55))
+            .padding(.leading, 25)
         case .error: Text(entry.text).foregroundStyle(Color(red: 1, green: 0.62, blue: 0.58))
         }
     }

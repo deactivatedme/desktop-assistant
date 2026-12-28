@@ -14,6 +14,17 @@ cd "/Users/vinnycalli/Documents/Skydive/Desktop Assistant"
 open "build/Desktop Assistant.app"
 ```
 
+To install on another Mac, clone the private repository and run the same two commands (the Mac needs the Command Line Tools, which `xcode-select --install` provides):
+
+```sh
+git clone https://github.com/deactivatedme/desktop-assistant.git
+cd desktop-assistant
+./scripts/build.sh
+open "build/Desktop Assistant.app"
+```
+
+macOS grants Screen Recording and Accessibility per app per Mac, so the new Mac asks for them again on first launch. Settings, sign-ins and keys live in your keychain and UserDefaults on each Mac separately.
+
 The app has no Dock icon. A small bar appears at the top of the screen, with a pointer icon in the menu bar. Drag the bar to move it: it snaps to the top or bottom of the screen, at the left, center or right.
 
 1. **Model.** In the setup window, choose *Continue with ChatGPT*. You sign in on OpenAI's site in your own browser and decide what to allow. You can use an API key instead.

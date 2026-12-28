@@ -15,15 +15,12 @@ struct BarView: View {
     private var isExpanded: Bool { isTyping || !text.isEmpty || model.isRunning || model.voiceMode != nil || model.card != nil }
 
     var body: some View {
-        VStack(alignment: dock.isLeft ? .leading : dock.isRight ? .trailing : .center, spacing: 8) {
-            // At the bottom of the screen everything opens upward.
-            if !dock.isBottom { bar }
-            if let card = model.card {
-                CardView(model: model, card: card).transition(.opacity.combined(with: .offset(y: dock.isBottom ? 6 : -6)))
-            } else if isTyping, !model.isRunning {
-                options.transition(.opacity)
+        Group {
+            if #available(macOS 26, *) {
+                GlassEffectContainer(spacing: 8) { column }
+            } else {
+                column
             }
-            if dock.isBottom { bar }
         }
         .fixedSize()
         .onGeometryChange(for: CGSize.self) { $0.size } action: { model.barResized($0) }
@@ -37,6 +34,19 @@ struct BarView: View {
         .onChange(of: text) { model.lastTyped = Date() }
     }
 
+    private var column: some View {
+        VStack(alignment: dock.isLeft ? .leading : dock.isRight ? .trailing : .center, spacing: 8) {
+            // At the bottom of the screen everything opens upward.
+            if !dock.isBottom { bar }
+            if let card = model.card {
+                CardView(model: model, card: card).transition(.opacity.combined(with: .offset(y: dock.isBottom ? 6 : -6)))
+            } else if isTyping, !model.isRunning {
+                options.transition(.opacity)
+            }
+            if dock.isBottom { bar }
+        }
+    }
+
     private var dock: BarDock { model.settings.dock }
 
     /// Only starts the drag. The window then follows the pointer itself, because it moves out from under the gesture.
@@ -46,16 +56,16 @@ struct BarView: View {
 
     private var bar: some View {
         HStack(alignment: .center, spacing: 10) {
-            if model.isRunning { ActivityOrb(isActive: !model.isPaused) }
+            if model.isRunning { ActivityOrb(isActive: !model.isPaused) } else { LogoMark() }
             field
             trailing
         }
-        .padding(.leading, 16)
-        .padding(.trailing, 8)
+        .padding(.leading, 14)
+        .padding(.trailing, 6)
         .padding(.vertical, 5)
-        .frame(width: isExpanded ? 440 : 232)
-        .frame(minHeight: 40)
-        .floatingSurface(cornerRadius: 20)
+        .frame(width: isExpanded ? 460 : 240)
+        .frame(minHeight: 42)
+        .liquidSurface(cornerRadius: 21)
         .contentShape(Rectangle())
         .gesture(drag)
         .onHover { isHovering = $0 }
@@ -127,21 +137,32 @@ struct BarView: View {
     // MARK: Options
 
     private var options: some View {
-        HStack(spacing: 14) {
-            Menu(model.model.name) { ModelMenu(model: model) }
-            Menu { SpeedMenu(model: model) } label: { Label(model.speed.title, systemImage: model.speed == .ultrafast ? "bolt.fill" : model.speed == .fast ? "bolt" : "gauge.with.dots.needle.33percent").labelStyle(.titleAndIcon) }
+        HStack(spacing: 8) {
+            Menu { ModelMenu(model: model) } label: { chip(model.model.name, icon: "cpu") }
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+            Menu { SpeedMenu(model: model) } label: { chip(model.speed.title, icon: model.speed == .ultrafast ? "bolt.fill" : model.speed == .fast ? "bolt" : "gauge.with.dots.needle.33percent") }
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
             Spacer()
             if model.settings.provider == .chatGPTPlan, model.isConnected {
-                Text("Using ChatGPT plan").foregroundStyle(.white.opacity(0.55))
-                Link("Manage usage", destination: ChatGPTAuth.usageSettingsURL).foregroundStyle(.white)
+                Link("Manage usage", destination: ChatGPTAuth.usageSettingsURL)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .chip()
             }
         }
-        .menuStyle(.button).buttonStyle(.plain)
         .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(.white.opacity(0.85))
-        .padding(.horizontal, 16)
-        .frame(width: 440, height: 34)
-        .floatingSurface(cornerRadius: 17)
+        .foregroundStyle(.white.opacity(0.9))
+        .padding(.horizontal, 6)
+        .frame(width: 460, height: 36)
+        .liquidSurface(cornerRadius: 18)
+    }
+
+    private func chip(_ title: String, icon: String) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon).font(.system(size: 10, weight: .semibold))
+            Text(title).lineLimit(1)
+        }
+        .chip()
     }
 }
 

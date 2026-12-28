@@ -10,6 +10,36 @@ extension View {
             .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.26), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom)))
             .clipShape(shape)
     }
+
+    /// Real Liquid Glass on macOS 26; the tinted material stand-in before that.
+    @ViewBuilder
+    func liquidSurface(cornerRadius: CGFloat) -> some View {
+        if #available(macOS 26, *) {
+            glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        } else {
+            floatingSurface(cornerRadius: cornerRadius)
+        }
+    }
+
+    /// A small capsule chip for menus and status inside the glass surfaces.
+    func chip() -> some View {
+        padding(.horizontal, 10).frame(height: 24)
+            .background(.white.opacity(0.12), in: Capsule())
+            .contentShape(Capsule())
+    }
+}
+
+/// The app's mark, shown in the bar while it waits for a request.
+struct LogoMark: View {
+    var size: CGFloat = 20
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
+            .fill(LinearGradient(colors: [Color(red: 0.2, green: 0.52, blue: 1), Color(red: 0.08, green: 0.24, blue: 0.7)], startPoint: .top, endPoint: .bottom))
+            .frame(width: size, height: size)
+            .overlay(Image(systemName: "cursorarrow.rays").font(.system(size: size * 0.55, weight: .semibold)).foregroundStyle(.white))
+            .shadow(color: .blue.opacity(0.45), radius: 5)
+    }
 }
 
 struct PillButtonStyle: ButtonStyle {
